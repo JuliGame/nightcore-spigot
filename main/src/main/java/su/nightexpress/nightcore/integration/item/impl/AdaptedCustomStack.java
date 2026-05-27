@@ -1,9 +1,11 @@
 package su.nightexpress.nightcore.integration.item.impl;
 
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import su.nightexpress.nightcore.bridge.item.ItemAdapter;
+import su.nightexpress.nightcore.integration.item.adapter.IdentifiableItemAdapter;
 import su.nightexpress.nightcore.integration.item.data.ItemIdData;
 
 public class AdaptedCustomStack extends AdaptedItemStack<ItemIdData> {
@@ -26,6 +28,14 @@ public class AdaptedCustomStack extends AdaptedItemStack<ItemIdData> {
     @Nullable
     public ItemStack getItemStack() {
         return this.adapter.toItemStack(this.data);
+    }
+
+    @Nullable
+    public ItemStack getItemStack(@NotNull Player player) {
+        if (this.adapter instanceof IdentifiableItemAdapter identifiable) {
+            return identifiable.toItemStack(this.data, player);
+        }
+        return this.getItemStack();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package su.nightexpress.nightcore.integration.item.adapter;
 
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -42,10 +43,29 @@ public abstract class IdentifiableItemAdapter extends AbstractItemAdapter<ItemId
     @Nullable
     public abstract ItemStack createItem(@NotNull String itemId);
 
+    /**
+     * Creates an ItemStack for the given item ID in the context of a specific player.
+     * Override this to provide player-specific items (e.g. language-localised display names).
+     * Defaults to {@link #createItem(String)} when not overridden.
+     */
+    @Nullable
+    public ItemStack createItem(@NotNull String itemId, @NotNull Player player) {
+        return this.createItem(itemId);
+    }
+
     @Override
     @Nullable
     public ItemStack toItemStack(@NotNull ItemIdData data) {
         ItemStack itemStack = this.createItem(data.getItemId());
+        if (itemStack == null) return null;
+
+        itemStack.setAmount(data.getAmount());
+        return itemStack;
+    }
+
+    @Nullable
+    public ItemStack toItemStack(@NotNull ItemIdData data, @NotNull Player player) {
+        ItemStack itemStack = this.createItem(data.getItemId(), player);
         if (itemStack == null) return null;
 
         itemStack.setAmount(data.getAmount());
